@@ -2,51 +2,142 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>Angry Flock HD</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#48afe8" />
+  <title>Angry Birds HD — Slingshot Adventure</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="vendor/fonts/LilitaOne.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="preload" href="vendor/fonts/Baloo2-ExtraBold.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <main id="game-shell">
-    <canvas id="game" aria-label="Angry Flock HD game"></canvas>
+    <canvas id="game" aria-label="Angry Birds HD slingshot game"></canvas>
 
     <header class="hud">
-      <button id="backBtn" class="round-btn" aria-label="Restart level">↻</button>
-      <div class="level-card">
-        <span>WORLD 1</span>
-        <strong id="levelName">LEVEL 1</strong>
+      <div class="hud-group">
+        <button id="restartBtn" class="icon-btn" aria-label="Restart level" title="Restart level (R)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="level-pill">
+          <span class="eyebrow">LEVEL <b id="levelNum">1</b><i>/</i><span id="levelTotal">8</span></span>
+          <strong id="levelName">Sunny Start</strong>
+        </div>
       </div>
-      <div id="scoreCard" class="score-card">
-        <span>SCORE</span>
-        <strong id="score">0</strong>
+
+      <div class="hud-group hud-right">
+        <div class="score-pill" id="scorePill">
+          <span>SCORE</span>
+          <strong id="score">0</strong>
+        </div>
+        <button id="soundBtn" class="icon-btn secondary" aria-label="Toggle sound" title="Sound (M)">
+          <svg class="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 3.7V5.8L7.5 9.5H4Z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.3 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 3.7V5.8L7.5 9.5H4Z" fill="currentColor"/><path d="m16 9 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
+        <button id="levelsBtn" class="icon-btn secondary" aria-label="Level select" title="Level map (L)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8" fill="currentColor"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8" fill="currentColor"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8" fill="currentColor"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8" fill="currentColor"/></svg>
+        </button>
+        <button id="pauseBtn" class="icon-btn" aria-label="Pause game" title="Pause (P)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="4" width="4.6" height="16" rx="2" fill="currentColor"/><rect x="13.9" y="4" width="4.6" height="16" rx="2" fill="currentColor"/></svg>
+        </button>
       </div>
-      <button id="pauseBtn" class="round-btn" aria-label="Pause">Ⅱ</button>
     </header>
 
-    <div id="birds" class="birds" aria-label="Birds remaining"></div>
+    <div class="bird-dock" aria-label="Birds remaining">
+      <span class="dock-label">FLOCK</span>
+      <div id="birds" class="birds"></div>
+    </div>
 
-    <aside id="pausePanel" class="panel hidden">
-      <div class="panel-card">
-        <div class="pig-face">•ᴗ•</div>
-        <h1>PAUSED</h1>
-        <button id="resumeBtn" class="big-btn">CONTINUE</button>
-        <button id="restartBtn" class="plain-btn">RESTART LEVEL</button>
+    <div id="hint" class="hint">
+      <span class="hint-hand" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.8 1.8 0 0 1 3.6 0V10m0-2.5a1.8 1.8 0 0 1 3.6 0V11m0-1.8a1.8 1.8 0 0 1 3.6 0v4.3c0 4-2.8 7-6.8 7h-1.2c-2.3 0-4-1.1-5.2-3L3.5 13a1.7 1.7 0 0 1 2.9-1.8L9 14V11Z" fill="currentColor"/></svg>
+      </span>
+      <span id="hintText">Drag the bird back, then release to launch!</span>
+    </div>
+
+    <div id="powerBadge" class="power-badge hidden" aria-live="polite">
+      <span class="power-key">TAP</span>
+      <span id="powerText">SPEED DASH!</span>
+    </div>
+
+    <section id="pausePanel" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+      <div class="panel-card pause-card">
+        <div class="mascot-wrap small">
+          <svg class="pig-mascot" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="24" cy="27" r="13" fill="#8dcc3e" stroke="#4c7a1f" stroke-width="5"/><circle cx="76" cy="27" r="13" fill="#8dcc3e" stroke="#4c7a1f" stroke-width="5"/>
+            <circle cx="50" cy="54" r="35" fill="#8dcc3e" stroke="#4c7a1f" stroke-width="5"/>
+            <circle cx="33" cy="46" r="11" fill="#fff"/><circle cx="67" cy="46" r="11" fill="#fff"/>
+            <circle cx="36" cy="47" r="5" fill="#243b16"/><circle cx="64" cy="47" r="5" fill="#243b16"/>
+            <path d="M23 35 38 39M77 35 62 39" stroke="#3e6418" stroke-width="4.5" stroke-linecap="round"/>
+            <ellipse cx="50" cy="64" rx="21" ry="15" fill="#b7e66c" stroke="#4c7a1f" stroke-width="4.5"/>
+            <ellipse cx="42" cy="63" rx="4" ry="5.5" fill="#375918"/><ellipse cx="58" cy="63" rx="4" ry="5.5" fill="#375918"/>
+          </svg>
+        </div>
+        <span class="eyebrow light">TAKE A BREATHER</span>
+        <h2 id="pauseTitle">PAUSED</h2>
+        <p class="panel-sub">The pigs aren't going anywhere.</p>
+        <div class="stack-actions">
+          <button id="resumeBtn" class="btn btn-primary">CONTINUE <span class="btn-arrow">▶</span></button>
+          <button id="pauseRestartBtn" class="btn btn-ghost">RESTART LEVEL</button>
+          <div class="split-actions">
+            <button id="pauseSoundBtn" class="btn btn-ghost small">SOUND: ON</button>
+            <button id="pauseLevelsBtn" class="btn btn-ghost small">LEVEL MAP</button>
+          </div>
+        </div>
       </div>
-    </aside>
+    </section>
 
-    <aside id="resultPanel" class="panel hidden">
+    <section id="levelPanel" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="levelsTitle">
+      <div class="panel-card levels-card">
+        <button id="closeLevelsBtn" class="close-btn" aria-label="Close level map">✕</button>
+        <span class="eyebrow light">PICK YOUR BATTLE</span>
+        <h2 id="levelsTitle">LEVEL MAP</h2>
+        <div class="map-progress">
+          <div class="progress-stars"><span>★</span><strong id="totalStars">0</strong><i>/ 24 STARS</i></div>
+          <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+        </div>
+        <div id="levelGrid" class="level-grid"></div>
+      </div>
+    </section>
+
+    <section id="resultPanel" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
       <div class="panel-card result-card">
-        <div id="resultPig" class="pig-face">•ᴗ•</div>
-        <h1 id="resultTitle">LEVEL CLEAR!</h1>
-        <div id="stars" class="stars"><span>★</span><span>★</span><span>★</span></div>
-        <div class="result-score"><span>SCORE</span><strong id="resultScore">0</strong></div>
-        <button id="nextBtn" class="big-btn">NEXT LEVEL</button>
-        <button id="againBtn" class="plain-btn">PLAY AGAIN</button>
+        <div id="resultRibbon" class="ribbon">LEVEL CLEAR</div>
+        <div class="mascot-wrap">
+          <svg id="resultMascot" class="pig-mascot" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="24" cy="27" r="13" fill="#8dcc3e" stroke="#4c7a1f" stroke-width="5"/><circle cx="76" cy="27" r="13" fill="#8dcc3e" stroke="#4c7a1f" stroke-width="5"/>
+            <circle cx="50" cy="54" r="35" fill="#8dcc3e" stroke="#4c7a1f" stroke-width="5"/>
+            <circle class="eye" cx="33" cy="46" r="11" fill="#fff"/><circle class="eye" cx="67" cy="46" r="11" fill="#fff"/>
+            <circle class="pupil" cx="36" cy="47" r="5" fill="#243b16"/><circle class="pupil" cx="64" cy="47" r="5" fill="#243b16"/>
+            <path class="brow" d="M23 35 38 39M77 35 62 39" stroke="#3e6418" stroke-width="4.5" stroke-linecap="round"/>
+            <ellipse cx="50" cy="64" rx="21" ry="15" fill="#b7e66c" stroke="#4c7a1f" stroke-width="4.5"/>
+            <ellipse cx="42" cy="63" rx="4" ry="5.5" fill="#375918"/><ellipse cx="58" cy="63" rx="4" ry="5.5" fill="#375918"/>
+            <path class="mouth" d="M38 79q12 7 24 0" fill="none" stroke="#3e6418" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 id="resultTitle">LEVEL CLEAR!</h2>
+        <p id="resultSub" class="panel-sub">The pigs have been outsmarted.</p>
+        <div id="stars" class="stars" aria-label="Star rating">
+          <span class="star" style="--i:0"><svg viewBox="0 0 64 64"><path d="M32 4.5 40.6 21l18.2 2.6-13.2 12.8 3.1 18.1L32 46.1 15.3 54.5l3.1-18.1L5.2 23.6 23.4 21 32 4.5Z"/></svg></span>
+          <span class="star" style="--i:1"><svg viewBox="0 0 64 64"><path d="M32 4.5 40.6 21l18.2 2.6-13.2 12.8 3.1 18.1L32 46.1 15.3 54.5l3.1-18.1L5.2 23.6 23.4 21 32 4.5Z"/></svg></span>
+          <span class="star" style="--i:2"><svg viewBox="0 0 64 64"><path d="M32 4.5 40.6 21l18.2 2.6-13.2 12.8 3.1 18.1L32 46.1 15.3 54.5l3.1-18.1L5.2 23.6 23.4 21 32 4.5Z"/></svg></span>
+        </div>
+        <div class="scoreboard">
+          <div><span>LEVEL SCORE</span><strong id="resultScore">0</strong></div>
+          <div><span>BEST</span><strong id="resultBest">0</strong></div>
+        </div>
+        <div id="bonusBreak" class="bonus-row"></div>
+        <div class="stack-actions">
+          <button id="nextBtn" class="btn btn-primary">NEXT LEVEL <span class="btn-arrow">▶</span></button>
+          <div class="split-actions">
+            <button id="againBtn" class="btn btn-ghost small">REPLAY</button>
+            <button id="resultLevelsBtn" class="btn btn-ghost small">LEVEL MAP</button>
+          </div>
+        </div>
       </div>
-    </aside>
-
-    <div id="toast" class="toast hidden">DRAG &amp; RELEASE!</div>
+    </section>
   </main>
+  <script src="vendor/matter.min.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
